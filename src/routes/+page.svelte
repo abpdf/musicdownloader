@@ -5,11 +5,20 @@
   let showMIT = $state(false);
   let showApache = $state(false);
   let reset_path = $state(0);
+  let dark = $state(localStorage.getItem("dark")==="true"?true:false);
   window.forceRefresh = () => reset_path++;
   import Apache from './apache.svelte';
   import Mit from './mit.svelte';
   import Netease from './netease.svelte';
   import { invoke } from "@tauri-apps/api/core";
+
+  $effect(()=>{
+    if (dark===true) {
+      document.body.classList.add("is-dark");
+    } else {
+      document.body.classList.remove("is-dark");
+    }
+  });
 </script>
 
 <main class="p-strip">
@@ -22,6 +31,7 @@
             <h1 class="p-heading--1">欢迎来到 musicdownloader!</h1>
             <button class="p-button--link" onclick={() => { page.num = 1; }}>关于</button>
           </div>
+            <button onclick={()=>{dark=!dark;localStorage.setItem("dark", dark);}}>切换主题</button>
             <h3 class="p-heading--3">用法(通用)：</h3>
             <p>搜索歌名或歌手，点击结果，你的下载将自动开始。</p>
             <p>音频文件（mp3、aac）将自动保存。</p>
@@ -111,7 +121,7 @@
 
  {#if page.song!==undefined}
  <!-- ② 常驻底部:flex 一行,不用 col -->
-  <footer class="l-footer p-strip--light is-shallow"
+  <footer class={dark ?"l-footer is-shallow p-strip--dark":"l-footer p-strip--light is-shallow"}
           style="position: fixed; left: 0; right: 0; bottom: 0;top:0 z-index: 100;
                  padding-bottom: env(safe-area-inset-bottom);">
 
@@ -122,7 +132,7 @@
   <p>加载中</p>
 {:then u}
   {#if u?.data?.url}
-    <video controls autoplay src={u.data.url.replace(/^http:\/\//, "https://")} style="display:block;width:100%;height:auto;max-width:100%;max-height:75vh;object-fit:contain;background:#eee;"></video>
+    <video controls autoplay src={u.data.url.replace(/^http:\/\//, "https://")} style="display:block;width:100%;height:auto;max-width:95%;max-height:75vh;object-fit:contain;background:#80808015;"></video>
   {:else}
     <p>无法获取视频地址</p>
   {/if}
