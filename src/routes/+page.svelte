@@ -178,10 +178,10 @@
         <i class="p-icon--close">关闭</i>
       </button>
       <br />
-      <div class={dark ?"p-strip--dark":"p-strip--light"}>
+      <div class={(dark ?"p-strip--dark":"p-strip--light")+(page.full===false?"":"position: fixed; right: 0; top: 0;z-index:9999;")}>
             <button class="p-button--base"
               aria-label="全屏"
-              style={page.full===false?"flex: 0 0 auto; margin: 0; padding: .25rem;":"position: fixed; right: 0; top: 0;z-index:9999;"}
+              style="flex: 0 0 auto; margin: 0; padding: .25rem;"
               onclick={() => { page.full=!page.full;}}
               >
         <i class="p-icon--fullscreen">全屏</i>
