@@ -12,6 +12,17 @@
   import Netease from './netease.svelte';
   import { invoke } from "@tauri-apps/api/core";
 
+  function sum() {
+            let num=0;
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key && key.startsWith("flag_")) {
+                    num++
+                }
+            }
+            return num;
+        }
+
   $effect(()=>{
     if (dark===true) {
       document.body.classList.add("is-dark");
@@ -53,6 +64,7 @@
           <!-- 卡片保留 padding -->
           <div class="p-card--highlighted" style="padding: 2rem;">
             <h2 class="p-heading--2">通过 祈杰のMeting-API 下载</h2>
+            <p>已经通过这个api下过{sum()}首歌了！</p>
             <button class="p-button--positive" onclick={()=>{page.num = 2;} }>开始</button>
           </div>
        
@@ -122,7 +134,7 @@
  {#if page.song!==undefined}
  <!-- ② 常驻底部:flex 一行,不用 col -->
   <footer class={dark ?"l-footer is-shallow p-strip--dark":"l-footer p-strip--light is-shallow"}
-          style="position: fixed; left: 0; right: 0; bottom: 0;top:0 z-index: 100;
+          style="position: fixed; left: 0; right: 0; bottom: 0;z-index: 100;
                  padding-bottom: env(safe-area-inset-bottom);">
 
     <div style="display: flex; align-items: center; gap: .75rem;
@@ -132,7 +144,7 @@
   <p>加载中</p>
 {:then u}
   {#if u?.data?.url}
-    <video controls autoplay src={u.data.url.replace(/^http:\/\//, "https://")} style="display:block;width:100%;height:auto;max-width:95%;max-height:75vh;object-fit:contain;background:#80808015;"></video>
+    <video controls autoplay src={u.data.url.replace(/^http:\/\//, "https://")} style={page.full===false?"display:block;width:100%;height:auto;max-width:95%;max-height:75vh;object-fit:contain;background:#80808015;":"position: fixed;inset: 0;width: 100vw;height: 100vh;height: 100dvh;z-index: 999;background:#000;"}></video>
   {:else}
     <p>无法获取视频地址</p>
   {/if}
@@ -155,6 +167,29 @@
       </div>
 
     {/if}
+    {#if typeof page.song==="number"}
+    <div>
+            <!-- 关闭按钮(不压缩) -->
+      <button class="p-button--base"
+              aria-label="关闭"
+              style="flex: 0 0 auto; margin: 0; padding: .25rem;"
+              onclick={() => { page.song=undefined}}
+              >
+        <i class="p-icon--close">关闭</i>
+      </button>
+      <br />
+      <div class={dark ?"p-strip--dark":"p-strip--light"}>
+            <button class="p-button--base"
+              aria-label="全屏"
+              style={page.full===false?"flex: 0 0 auto; margin: 0; padding: .25rem;":"position: fixed; right: 0; top: 0;z-index:9999;"}
+              onclick={() => { page.full=!page.full;}}
+              >
+        <i class="p-icon--fullscreen">全屏</i>
+
+      </button>
+      </div>
+    </div>
+    {:else}
       <!-- 关闭按钮(不压缩) -->
       <button class="p-button--base"
               aria-label="关闭"
@@ -163,6 +198,7 @@
               >
         <i class="p-icon--close">关闭</i>
       </button>
+    {/if}
 
     </div>
   </footer>

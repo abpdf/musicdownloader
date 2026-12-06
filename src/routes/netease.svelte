@@ -1127,11 +1127,11 @@
                                 <th>
                                     <div style="display: flex; justify-content: space-between; align-items: center;">
                                     <div on:click={()=>{page.song={"url":a.url,"pic":a.pic,"name":a.name+"-"+a.artist}}}>{a.name}</div>
-                                    <button style="margin-bottom:0px;" on:click={()=>{page.song=a.mv}}>MV</button>
+                                    <button style="margin-bottom:0px;" on:click={()=>{page.song=a.mv}}><i class="p-icon--video-play">MV</i></button>
                                     </div>
                                 </th>
                             {/if}
-                            <td on:click={()=>{page.song=a.mv}}>{a.artist}</td>
+                            <td>{a.artist}</td>
                             <td>
                                 {#if a.status == "Done"}
                                     <div class="p-status-label--positive">
