@@ -11,7 +11,7 @@
   import Mit from './mit.svelte';
   import Netease from './netease.svelte';
   import { invoke } from "@tauri-apps/api/core";
-
+/*
   function sum() {
             let num=0;
             for (let i = 0; i < localStorage.length; i++) {
@@ -22,7 +22,7 @@
             }
             return num;
         }
-
+*///todo!
   $effect(()=>{
     if (dark===true) {
       document.body.classList.add("is-dark");
@@ -31,6 +31,14 @@
     }
   });
 </script>
+
+<style>
+  @media (max-width: 400px) {
+  audio {
+    transform: scale(0.8);
+  }
+}
+</style>
 
 <main class="p-strip">
   <div class="row">
@@ -64,7 +72,7 @@
           <!-- 卡片保留 padding -->
           <div class="p-card--highlighted" style="padding: 2rem;">
             <h2 class="p-heading--2">通过 祈杰のMeting-API 下载</h2>
-            <p>已经通过这个api下过{sum()}首歌了！</p>
+            <!--<p>已经通过这个api下过{sum()}首歌了！</p>-->
             <button class="p-button--positive" onclick={()=>{page.num = 2;} }>开始</button>
           </div>
        
@@ -162,7 +170,7 @@
         <p class="p-heading--5 u-no-margin--bottom u-truncate">{page.song.name}</p>
         <audio controls autoplay preload="auto"
                src={page.song.url}
-               style="width: 100%; height: 32px;">
+               style="width: 100%; height: 32px;zoom:0.7;">
         </audio>
       </div>
 
@@ -178,16 +186,14 @@
         <i class="p-icon--close">关闭</i>
       </button>
       <br />
-      <div class={(dark ?"p-strip--dark":"p-strip--light")+(page.full===false?"":"position: fixed; right: 0; top: 0;z-index:9999;")}>
-            <button class="p-button--base"
+            <button class={"p-button--base"+ (page.full===false?"":+(dark ?"p-strip--dark":"p-strip--light"))}
               aria-label="全屏"
-              style="flex: 0 0 auto; margin: 0; padding: .25rem;"
+              style={""+(page.full===false?"margin: 0;padding: .25rem;":"padding: .5rem; position: fixed; right: 4vh; top: 2vh; z-index:9999;width: auto;")}
               onclick={() => { page.full=!page.full;}}
               >
         <i class="p-icon--fullscreen">全屏</i>
 
       </button>
-      </div>
     </div>
     {:else}
       <!-- 关闭按钮(不压缩) -->

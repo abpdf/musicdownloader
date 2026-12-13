@@ -1,7 +1,125 @@
-// 1. 导入整个框架
+// ===========================================================================
+// Vanilla Framework —— 按需引入
+//
+// 说明：下面这条 @import 只加载框架的变量与 mixin 定义，本身不输出任何 CSS；
+// 真正进入产物的是紧随其后的 @include。因此新增 Vanilla 类名时，必须在这里
+// 补上对应的 pattern/icon，否则页面不会得到样式。
+// ===========================================================================
 @import "vanilla-framework";
 
-// 2. 包含所有样式
-@include vanilla;
+// ---------------------------------------------------------------------------
+// Base：页面里直接出现的原生标签（<button>、<input>、<table>、<p>、<h1>…
+//       以及 <a>、<ul>/<ol>、<hr>、<img> 等）的默认样式
+// ---------------------------------------------------------------------------
+@include vf-b-reset;
+@include vf-b-placeholders; // 必须：%icon、%vf-card、间距等占位符都定义在这里
+@include vf-b-themes; // :root / .is-light / .is-dark / .is-paper 主题变量
+@include vf-base-background; // body 背景与文字色
+@include vf-b-typography; // html 字体、h1–h6、p、strong、.p-text--*
+@include vf-b-box-sizing;
+@include vf-b-button; // 裸 <button> 的默认样式，同时定义 %vf-button-base
+@include vf-b-forms; // input / textarea / select（含 input[type=range]）
+@include vf-b-hr;
+@include vf-b-links;
+@include vf-b-lists;
+@include vf-b-media; // img 等媒体的默认约束
+@include vf-b-tables; // table / th / td，页面的两个结果表格依赖它
+@include vf-b-grid-definitions; // %vf-row / %vf-grid-row
+
+// 未使用，已省略：vf-b-blockquotes、vf-b-code、vf-b-details、vf-b-syntax-highlighting
+
+// ---------------------------------------------------------------------------
+// Patterns
+// ---------------------------------------------------------------------------
+
+// 按钮：只取实际出现的 5 种（brand/inline/processing/has-icon 均未使用）
+@include vf-button-plain; // .p-button
+@include vf-button-positive; // .p-button--positive
+@include vf-button-negative; // .p-button--negative
+@include vf-button-base; // .p-button--base
+@include vf-button-link; // .p-button--link
+
+@include vf-p-card-highlighted; // .p-card--highlighted
+
+// 卡片内首/末段落、h5、h6 的间距微调。
+// 取自框架 vf-p-card-specific-content 中的 [class*='p-card'] 规则，其余
+// .p-card__image / __header / __inner / __content / __thumbnail 本应用未使用。
+[class*='p-card'] {
+    > p:not([class*='p-heading--']),
+    > h5,
+    > h6 {
+        &:last-child {
+            margin-bottom: $spv-nudge-compensation;
+        }
+
+        &:first-child {
+            margin-top: -#{$sp-unit};
+        }
+    }
+}
+@include vf-p-divider; // .p-divider
+@include vf-p-headings; // .p-heading--1/2/3/5（也提供 --4/--6）
+@include vf-p-notification; // .p-notification--negative / --information
+@include vf-p-search-box; // .p-search-box__input / __reset / __button
+@include vf-p-slider; // .p-slider__wrapper / __input
+@include vf-p-status-label; // .p-status-label / --positive / --information
+// 框架把 %vf-strip 定义在聚合 mixin vf-p-strip 内部；这里只复制这 4 行占位符，
+// 以便单独引入用到的两个 strip 变体，而不带入 suru/accent/image 等未使用样式。
+%vf-strip {
+    @extend %section-padding--default;
+
+    clear: both;
+    position: relative;
+    width: 100%;
+}
+
+@include vf-p-strip-default; // .p-strip 及其 --light / --dark 等变体
+@include vf-p-strip-shallow; // 页脚使用的 .is-shallow
+@include vf-p-tooltips; // .p-tooltip--right / .p-tooltip__message
+@include vf-p-in-page-navigation; // .p-in-page-navigation 及其子元素
+
+// 图标：只保留界面里真正出现的 4 个
+@include vf-p-icons-common; // 图标通用尺寸/对齐（标题内、段落内等）
+@include vf-p-icon-chevron; // .p-icon--chevron-down / -up
+@include vf-p-icon-close; // .p-icon--close
+@include vf-p-icon-search; // .p-icon--search
 @include vf-p-icon-video-play;
 @include vf-p-icon-fullscreen;
+
+// ---------------------------------------------------------------------------
+// Grid：框架的 vf-p-grid / vf-p-grid-8 会生成全部 12 列（或 8 列）× 各断点
+// 的类名，而本应用只用到少数几个，这里按同样的规则只生成所需的列。
+// ---------------------------------------------------------------------------
+.row {
+    // +page.svelte 的外层容器（12 列网格）
+    @extend %vf-row;
+}
+
+.grid-row {
+    // netease.svelte 歌单页的 2 + 6 布局（8 列网格）
+    @extend %vf-grid-row;
+}
+
+@each $col in (2, 6) {
+    .grid-col-#{$col} {
+        display: block;
+        grid-column: auto / span $grid-8-columns-small;
+
+        @media (min-width: $threshold-4-small-4-med-col) {
+            grid-column: auto / span $grid-8-columns-medium;
+        }
+
+        @media (min-width: $threshold-4-8-col) {
+            grid-column: auto / span $grid-8-columns;
+
+            @include vf-grid-8-column($col);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Utilities
+// ---------------------------------------------------------------------------
+@include vf-u-hide; // .u-hide（含 JS 切换）
+@include vf-u-off-screen; // .u-off-screen（搜索框 label）
+@include vf-u-truncate; // .u-truncate（底部播放条标题）
